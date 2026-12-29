@@ -17,6 +17,25 @@ if status is-interactive
         cat ~/.local/state/quickshell/user/generated/terminal/sequences.txt
     end
 
+    set -gx EDITOR nvim
+    set -gx VISUAL nvim
+    # sesh's project list comes from zoxide, so it must actually be fed
+    zoxide init fish | source
+    # ctrl-r history, ctrl-t files, alt-c cd
+    fzf --fish | source
+
+    abbr -a v nvim
+    abbr -a lg lazygit
+    abbr -a cc claude
+    abbr -a ccc 'claude --continue'
+    abbr -a ccr 'claude --resume'
+    abbr -a t 'sesh connect (sesh list --icons | fzf --ansi --no-sort)'
+    abbr -a g git
+    abbr -a gs 'git status -sb'
+    abbr -a gd 'git diff'
+    abbr -a gl 'git log --oneline --graph -20'
+    abbr -a uvr 'uv run'
+
     # Aliases
     # kitty doesn't clear properly so we need to do this weird printing
     alias clear "printf '\033[2J\033[3J\033[1;1H'"

@@ -17,6 +17,8 @@
 return {
   {
     "NickvanDyke/opencode.nvim",
+    -- off: claudecode extra owns <leader>a now; opencode still lives in tmux prefix+o
+    enabled = false,
     dependencies = {
       -- snacks.nvim ships with LazyVim already; `input` + `terminal` are the
       -- pieces opencode.nvim borrows for its prompt UI and embedded fallback.
