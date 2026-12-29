@@ -1,0 +1,13 @@
+configuration { font: "MesloLGS Nerd Font 11"; show-icons: false; kb-row-up: "Up,Control+k,Control+p"; kb-row-down: "Down,Control+j,Control+n"; kb-remove-to-eol: ""; kb-accept-entry: "Return,KP_Enter"; }
+@theme "/dev/null"
+* { bg: #0b0707; surface: #2a1110; text: #ede0de; accent: #e5322d; background-color: transparent; text-color: @text; }
+window { font: "MesloLGS Nerd Font Mono 11"; background-color: @bg; border: 2px; border-color: @accent; border-radius: 10px; width: 45%; }
+mainbox { padding: 14px; spacing: 10px; }
+inputbar { background-color: @surface; border-radius: 6px; padding: 8px 12px; spacing: 10px; children: [ prompt, entry ]; }
+entry { font: "MesloLGS Nerd Font Mono 11"; placeholder: "Type to filter"; placeholder-color: #94706c; cursor: text; }
+prompt { font: "MesloLGS Nerd Font Mono 11"; text-color: @accent; }
+listview { lines: 12; scrollbar: false; }
+element { padding: 6px 12px; border-radius: 6px; }
+element selected { background-color: @accent; }
+element-text { font: "MesloLGS Nerd Font Mono 11"; text-color: inherit; highlight: bold; }
+element selected.normal, element selected.active, element selected.urgent { text-color: @bg; }

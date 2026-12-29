@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Toggle a scratchpad window: dropdown claude|term|notes
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+case "${1:-}" in
+  claude) cmd=(claude) ;;
+  term)   cmd=() ;;
+  notes)  cmd=(nvim "$HOME/Documents/notes.md") ;;
+  *) echo "usage: dropdown claude|term|notes" >&2; exit 2 ;;
+esac
+class="drop-$1"
+if i3-msg -t get_tree | jq -e --arg c "$class" '[.. | .window_properties? // empty | select(.class == $c)] | length > 0' >/dev/null; then
+  exec i3-msg -q "[class=\"^$class\$\"] scratchpad show"
+fi
+exec alacritty --class "$class" -e tmux new-session -A -s "pop-$1" -c "$HOME" "${cmd[@]}"

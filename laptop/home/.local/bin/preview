@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""See a design in the browser, or take screenshots of it for Claude.
+
+  preview [TARGET]            open in a new Firefox window
+  preview shot [TARGET] [--sizes desktop,tablet,phone | 1440x900] [--full]
+                              save screenshots and print their paths
+TARGET: an .html file, a folder, a port, or a URL. Left out, it uses the running
+dev server, then ./index.html. HTML files reload by themselves when files change."""
+import argparse, functools, http.server, os, re, socket, subprocess, sys, tempfile, threading, time
+from pathlib import Path
+from urllib.parse import quote, urlsplit
+
+SIZES = {"desktop": (1440, 900), "tablet": (820, 1180), "phone": (390, 844)}
+DEV_PORTS = [5173, 5174, 3000, 3001, 4321, 4200, 8080, 8000, 1313, 4173]
+RELOAD = b"""<script>(()=>{let v;setInterval(async()=>{try{const t=await(await fetch('/__preview_version')).text();
+if(v!==undefined&&t!==v)location.reload();v=t}catch{}},700)})()</script>"""
+
+def alive(port):
+    for host in ("127.0.0.1", "::1"):
+        try:
+            with socket.create_connection((host, port), 0.2): return True
+        except OSError: pass
+    return False
+
+def version(root):
+    newest, seen = 0, 0
+    for d, dirs, files in os.walk(root):
+        dirs[:] = [x for x in dirs if not x.startswith(".") and x != "node_modules"]
+        for f in files:
+            seen += 1
+            try: newest = max(newest, os.stat(os.path.join(d, f)).st_mtime_ns)
+            except OSError: pass
+        if seen > 5000: break
+    return f"{newest}-{seen}"
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store"); super().end_headers()
+    def reply(self, body, kind):
+        self.send_response(200); self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+    def do_GET(self):
+        if self.headers.get("Host", "").split(":")[0] not in ("localhost", "127.0.0.1"):
+            return self.send_error(403)
+        path = urlsplit(self.path).path
+        if path == "/__preview_version": return self.reply(version(self.directory).encode(), "text/plain")
+        if any(p.startswith(".") for p in path.split("/")): return self.send_error(404)
+        file = Path(self.translate_path(self.path))
+        if file.is_dir() and path.endswith("/"): file = file / "index.html"
+        if file.suffix in (".html", ".htm") and file.is_file():
+            return self.reply(file.read_bytes() + RELOAD, "text/html; charset=utf-8")
+        super().do_GET()
+
+def serve(root):
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(root)))
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return s.server_address[1]
+
+def resolve(target):
+    """-> (url, True if we are serving it ourselves)"""
+    if not target:
+        port = next((p for p in DEV_PORTS if alive(p)), None)
+        if port: return f"http://localhost:{port}", False
+        target = "."
+    if target.isdigit():
+        if not alive(int(target)): sys.exit(f"Nothing is running on port {target}")
+        return f"http://localhost:{target}", False
+    if re.match(r"https?://", target): return target, False
+    if re.match(r"localhost(:\d+)?(/|$)", target): return "http://" + target, False
+    p = Path(target).expanduser().resolve()
+    if p.is_dir(): p = p / "index.html"
+    if not p.is_file(): sys.exit(f"No dev server found, and no such page: {p}")
+    return f"http://127.0.0.1:{serve(p.parent)}/{quote(p.name)}", True
+
+def shot(a):
+    url, _ = resolve(a.target)
+    out = Path.home() / ".cache/preview" / re.sub(r"[^\w-]", "_", Path.cwd().name or "root")
+    out.mkdir(parents=True, exist_ok=True)
+    failed = False
+    for name in a.sizes.split(","):
+        if name in SIZES: w, h = SIZES[name]
+        elif m := re.fullmatch(r"(\d+)x(\d+)", name): w, h = int(m[1]), int(m[2])
+        else: sys.exit(f"Unknown size: {name} (use {', '.join(SIZES)} or WIDTHxHEIGHT)")
+        file = out / f"{name}{'-full' if a.full else ''}.png"; file.unlink(missing_ok=True)
+        with tempfile.TemporaryDirectory(prefix="preview-") as prof:   # blank profile: no logins, no tabs
+            try:
+                subprocess.run(["firefox", "--headless", "--no-remote", "--profile", prof,
+                    f"--window-size={w}" + ("" if a.full else f",{h}"), "--screenshot", str(file), url],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45)
+            except subprocess.TimeoutExpired: pass
+        if file.exists(): print(f"{name} {w}x{'full' if a.full else h}: {file}")
+        else: print(f"{name}: screenshot failed", file=sys.stderr); failed = True
+    sys.exit(failed)
+
+def main():
+    args = sys.argv[1:]
+    if args[:1] == ["shot"]:
+        p = argparse.ArgumentParser(prog="preview shot")
+        p.add_argument("target", nargs="?"); p.add_argument("--sizes", default="desktop,phone")
+        p.add_argument("--full", action="store_true", help="whole page, not just the first screen")
+        return shot(p.parse_args(args[1:]))
+    if args and args[0] in ("-h", "--help"): return print(__doc__)
+    url, ours = resolve(args[0] if args else None)
+    subprocess.Popen(["firefox", "--new-window", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    print("Opened", url)
+    if ours:
+        print("Reloads when files change. Ctrl+C to stop.")
+        try:
+            while True: time.sleep(3600)
+        except KeyboardInterrupt: pass
+
+main()

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Drop into a project: tmux session with one window each for Claude, nvim, a shell, and lazygit.
+# usage: dive [--client TMUX_CLIENT] [DIR]
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+client=""
+if [[ "${1:-}" == --client ]]; then client="$2"; shift 2; fi
+dir="${1:-}"
+
+if [[ -z "$dir" ]]; then
+  dir=$({
+    tmux list-sessions -f '#{?#{m:pop-*,#{session_name}},0,1}' -F '#{session_activity} #{session_path}' 2>/dev/null | sort -rn | cut -d' ' -f2- | grep . || true
+    fd -HI --type d --type f --max-depth 5 --exclude node_modules '^\.git$' "$HOME/Projects" 2>/dev/null | sed -E 's#/\.git/?$##' || true
+    fd --type d --max-depth 2 . "$HOME/Projects" 2>/dev/null | sed 's#/$##' || true
+    if command -v zoxide >/dev/null; then zoxide query -l 2>/dev/null || true; fi
+    echo "$HOME/.config"
+  } | awk '!seen[$0]++' | sed "s#^$HOME#~#" | rofi -dmenu -i -p dive) || exit 0
+  dir="${dir/#\~/$HOME}"
+fi
+[[ -d "$dir" ]] || { notify-send "Dive" "No such folder: $dir"; exit 1; }
+dir=$(realpath "$dir")
+
+# Reuse the session already opened for this folder, else pick an unused name.
+name=$(tmux list-sessions -f '#{?#{m:pop-*,#{session_name}},0,1}' -F '#{session_name}|#{session_path}' 2>/dev/null | awk -F'|' -v d="$dir" '$2==d{print $1; exit}' || true)
+if [[ -z "$name" ]]; then
+  base=$(basename "$dir" | tr -c 'A-Za-z0-9_\n-' '_'); name=$base; n=2
+  while tmux has-session -t "=$name" 2>/dev/null; do name="$base-$n"; n=$((n+1)); done
+  # One thing per window: 1 claude, 2 nvim, 3 shell, 4 git.
+  claude_pane=$(tmux new-session -d -P -F '#{pane_id}' -x 200 -y 50 -s "$name" -n claude -c "$dir")
+  nvim_pane=$(tmux new-window -d -P -F '#{pane_id}' -t "=$name:" -n nvim -c "$dir")
+  tmux send-keys -t "$nvim_pane" nvim Enter
+  tmux send-keys -t "$claude_pane" 'sleep 2; claude --ide' Enter  # let nvim start first so Claude can attach to it
+  tmux new-window -d -t "=$name:" -n shell -c "$dir"
+  if command -v lazygit >/dev/null && git -C "$dir" rev-parse >/dev/null 2>&1; then
+    git_pane=$(tmux new-window -d -P -F '#{pane_id}' -t "=$name:" -n git -c "$dir")
+    tmux send-keys -t "$git_pane" lazygit Enter
+  fi
+fi
+
+# Called from inside tmux: switch that client.
+if [[ -n "$client" ]]; then exec tmux switch-client -c "$client" -t "=$name"; fi
+# Reuse the dive window if it is open, else open one.
+while read -r c pid; do
+  ppid=$(ps -o ppid= -p "$pid" | tr -d ' ')
+  if ps -o args= -p "$ppid" 2>/dev/null | grep -q -- '--class dive'; then
+    tmux switch-client -c "$c" -t "=$name"
+    exec i3-msg -q '[class="^dive$"] focus'
+  fi
+done < <(tmux list-clients -F '#{client_name} #{client_pid}')
+ws=$(i3-msg -t get_workspaces | jq -r '.[] | select(.focused).num')
+[[ "$ws" == 4 ]] || i3-msg -q 'workspace number 4'
+exec alacritty --class dive -e tmux attach-session -t "=$name"

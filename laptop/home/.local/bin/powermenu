@@ -1,0 +1,8 @@
+#!/bin/sh
+case "$(printf 'Lock\nSuspend\nLog out\nReboot\nShut down\n' | rofi -dmenu -i -p power)" in
+  Lock) exec "$HOME/.local/bin/lock" ;;
+  Suspend) "$HOME/.local/bin/lock"; exec systemctl suspend ;;
+  "Log out") exec i3-msg exit ;;
+  Reboot) exec systemctl reboot ;;
+  "Shut down") exec systemctl poweroff ;;
+esac

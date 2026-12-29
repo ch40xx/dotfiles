@@ -1,0 +1,2 @@
+#!/bin/sh
+sed -n 's/^#? //p' "$HOME/.config/i3/config" | rofi -dmenu -i -p keys >/dev/null

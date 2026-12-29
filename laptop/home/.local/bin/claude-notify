@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Claude Code hook: desktop popup when Claude finishes or needs input.
+# Stays quiet if you are already looking at that Claude.
+in=$(cat)
+event=$(jq -r '.hook_event_name // ""' <<<"$in")
+[ "$(jq -r '.notification_type // ""' <<<"$in")" = idle_prompt ] && exit 0   # Stop already covered it
+dir=$(basename "$(jq -r '.cwd // "."' <<<"$in")")
+id=$(jq -r '.session_id // "x"' <<<"$in")
+esc(){ sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
+
+# PIDs that belong to this Claude's terminal window
+if [ -n "$TMUX_PANE" ]; then
+  start=""
+  if [ "$(tmux display -p -t "$TMUX_PANE" '#{&&:#{pane_active},#{window_active}}' 2>/dev/null)" = 1 ]; then
+    start=$(tmux list-clients -t "$(tmux display -p -t "$TMUX_PANE" '#{session_id}')" -F '#{client_pid}' 2>/dev/null)
+  fi
+else
+  start=$$
+fi
+win=$(i3-msg -t get_tree 2>/dev/null | jq -r 'first(.. | objects | select(.focused == true and .window != null) | .window) // empty')
+focus=$([ -n "$win" ] && xprop -id "$win" _NET_WM_PID 2>/dev/null | awk '{print $NF}')
+if [ -z "$CLAUDE_NOTIFY_ALWAYS" ] && [[ "$focus" =~ ^[0-9]+$ ]]; then
+  for p in $start; do
+    while [ "${p:-0}" -gt 1 ]; do
+      [ "$p" = "$focus" ] && exit 0
+      p=$(ps -o ppid= -p "$p" | tr -d ' ')
+    done
+  done
+fi
+
+if [ "$event" = Stop ]; then
+  title="Claude finished"; body="$dir"; urgency=normal
+else
+  title="Claude needs you"; body="$dir: $(jq -r '.message // "waiting for input"' <<<"$in")"; urgency=critical
+fi
+dunstify -a claude -u "$urgency" -h "string:x-dunst-stack-tag:claude-$id" "$title" "$(esc <<<"$body")"

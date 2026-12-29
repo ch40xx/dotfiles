@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Volume / brightness keys with a dunst progress bar.
+case "$1" in
+  vol-up)   pamixer -ui 3 ;;
+  vol-down) pamixer -ud 3 ;;
+  mute)     pamixer -t ;;
+  light-up|light-down)
+    command -v brightnessctl >/dev/null || { notify-send Brightness "Install brightnessctl first"; exit 1; }
+    if [ "$1" = light-up ]; then brightnessctl -q set +5%; else brightnessctl -q -n set 5%-; fi
+    v=$(brightnessctl -m | cut -d, -f4 | tr -d %)
+    exec dunstify -a osd -t 1200 -h string:x-dunst-stack-tag:osd -h "int:value:$v" "Brightness" ;;
+  *) exit 2 ;;
+esac
+label=Volume; [ "$(pamixer --get-mute)" = true ] && label=Muted
+exec dunstify -a osd -t 1200 -h string:x-dunst-stack-tag:osd -h "int:value:$(pamixer --get-volume)" "$label"

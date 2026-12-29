@@ -1,0 +1,163 @@
+# i3 - red fractal, vim keys. Lines starting "#?" are shown by Mod+slash.
+set $mod Mod4
+set $term alacritty
+set $bin ~/.local/bin
+font pango:MesloLGS Nerd Font 9
+floating_modifier $mod
+workspace_auto_back_and_forth yes
+focus_on_window_activation urgent
+popup_during_fullscreen smart
+
+#? Mod+d            Dive: pick a project -> nvim + Claude + shell (workspace 4)
+bindsym $mod+d exec --no-startup-id $bin/dive
+#? Mod+c            Claude drop-down (keeps running when hidden)
+bindsym $mod+c exec --no-startup-id $bin/dropdown claude
+#? Mod+grave        Terminal drop-down
+bindsym $mod+grave exec --no-startup-id $bin/dropdown term
+#? Mod+n            Notes drop-down (~/Documents/notes.md)
+bindsym $mod+n exec --no-startup-id $bin/dropdown notes
+#? Mod+Shift+v      Clipboard history (run "clip clear" to wipe it)
+bindsym $mod+Shift+v exec --no-startup-id $bin/clip
+#? Mod+slash        This list
+bindsym $mod+slash exec --no-startup-id $bin/i3-keys
+
+#? Mod+Return       Terminal
+bindsym $mod+Return exec $term
+#? Ctrl+space       Launcher and window switcher
+bindsym ctrl+space exec --no-startup-id "rofi -show combi -modi window,run,combi -combi-modi window,run"
+#? Mod+e            File manager (Thunar)
+bindsym $mod+e exec --no-startup-id thunar
+#? Mod+y            File manager in the terminal (yazi)
+bindsym $mod+y exec $term -e yazi
+#? Mod+q            Close window
+bindsym $mod+q kill
+#? Mod+Shift+p      Python calculator
+bindsym $mod+Shift+p exec $term --class calc -e python3 -q
+
+#? Mod+h/j/k/l      Focus left/down/up/right (+Shift moves the window)
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+#? Mod+b / Mod+v    Next window opens beside / below
+bindsym $mod+b split h
+bindsym $mod+v split v
+bindsym $mod+t split toggle
+#? Mod+f            Fullscreen
+bindsym $mod+f fullscreen toggle
+#? Mod+s/w/Shift+t  Stacked / tabbed / split layout
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+Shift+t layout toggle split
+bindsym $mod+Shift+w sticky toggle
+#? Mod+Shift+space  Float window (Mod+space switches focus)
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+a focus parent
+
+#? Mod+1..0         Workspace (+Shift sends the window there)
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+#? Mod+Tab          Previous workspace
+bindsym $mod+Tab workspace back_and_forth
+#? Mod+u            Jump to the window asking for attention
+bindsym $mod+u [urgent=latest] focus
+
+#? Mod+r            Resize mode (h/j/k/l, Esc to leave)
+mode "resize" {
+    bindsym h resize shrink width 5 px or 5 ppt
+    bindsym j resize grow height 5 px or 5 ppt
+    bindsym k resize shrink height 5 px or 5 ppt
+    bindsym l resize grow width 5 px or 5 ppt
+    bindsym Left resize shrink width 5 px or 5 ppt
+    bindsym Down resize grow height 5 px or 5 ppt
+    bindsym Up resize shrink height 5 px or 5 ppt
+    bindsym Right resize grow width 5 px or 5 ppt
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym $mod+r mode "default"
+}
+bindsym $mod+r mode "resize"
+
+#? Mod+Shift+s      Screenshot a region (Print = whole screen to clipboard)
+bindsym $mod+Shift+s exec --no-startup-id flameshot gui
+bindsym Print exec --no-startup-id "maim | xclip -selection clipboard -t image/png && notify-send Screenshot 'Copied to clipboard'"
+bindsym XF86AudioRaiseVolume exec --no-startup-id $bin/osd vol-up
+bindsym XF86AudioLowerVolume exec --no-startup-id $bin/osd vol-down
+bindsym XF86AudioMute exec --no-startup-id $bin/osd mute
+bindsym XF86MonBrightnessUp exec --no-startup-id $bin/osd light-up
+bindsym XF86MonBrightnessDown exec --no-startup-id $bin/osd light-down
+bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+bindsym XF86AudioNext exec --no-startup-id playerctl next
+bindsym XF86AudioPrev exec --no-startup-id playerctl previous
+
+#? Mod+Escape       Lock screen
+bindsym $mod+Escape exec --no-startup-id $bin/lock
+#? Mod+Shift+e      Power menu
+bindsym $mod+Shift+e exec --no-startup-id $bin/powermenu
+#? Mod+Shift+c / r  Reload / restart i3
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r restart
+
+# Look                  border  backgr. text    indic.  child_border
+client.focused          #e5322d #0b0707 #ede0de #ff6b5e #e5322d
+client.focused_inactive #4a1a17 #0b0707 #ede0de #4a1a17 #4a1a17
+client.unfocused        #2a1110 #0b0707 #94706c #2a1110 #2a1110
+client.urgent           #ffb454 #0b0707 #ffb454 #ffb454 #ffb454
+client.placeholder      #2a1110 #0b0707 #ede0de #2a1110 #2a1110
+client.background       #0b0707
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 6
+smart_gaps on
+smart_borders on
+
+# Window rules
+for_window [class="^(mpv|imv|zenity|cachyos-welcome|calc|pavucontrol)$"] floating enable
+for_window [title="^(Calculator|Timer)$"] floating enable
+for_window [class="^drop-"] floating enable, resize set 85 ppt 80 ppt, move position center, move scratchpad, scratchpad show
+
+# Startup
+exec --no-startup-id "i3-msg 'workspace number 1; exec alacritty'"
+exec --no-startup-id xrandr --output HDMI-1 --mode 1920x1080 --rate 60 --scale 1x1
+exec --no-startup-id feh --bg-fill ~/.config/i3/wallpaper-fractal.png
+exec --no-startup-id dunst
+exec --no-startup-id $bin/clip watch
+exec --no-startup-id "command -v redshift && exec redshift"
+exec --no-startup-id picom
+exec --no-startup-id dex -a -s /etc/xdg/autostart/:~/.config/autostart/
+exec --no-startup-id /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+exec --no-startup-id "command -v xss-lock && exec xss-lock --transfer-sleep-lock -- $bin/lock --nofork"
+exec --no-startup-id "command -v autotiling && exec autotiling"
+exec_always --no-startup-id ~/.config/polybar/launch.sh

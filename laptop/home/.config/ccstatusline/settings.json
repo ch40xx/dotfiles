@@ -1,0 +1,111 @@
+{
+  "version": 4,
+  "lines": [
+    [
+      {
+        "id": "1",
+        "type": "model",
+        "color": "cyan"
+      },
+      {
+        "id": "2",
+        "type": "separator"
+      },
+      {
+        "id": "3",
+        "type": "context-bar",
+        "color": "brightBlack"
+      },
+      {
+        "id": "4",
+        "type": "separator"
+      },
+      {
+        "id": "5",
+        "type": "thinking-effort",
+        "color": "magenta"
+      },
+      {
+        "id": "73bac835-b18f-40c8-befb-73ebe99df259",
+        "type": "flex-separator"
+      },
+      {
+        "id": "159d903a-78e4-4b2e-b2d6-09a40d2aeb6b",
+        "type": "session-usage"
+      },
+      {
+        "id": "0741aa1a-e4e6-43a5-a678-d458aa4c2f40",
+        "type": "separator"
+      },
+      {
+        "id": "e3acc3b7-97ed-45b3-9a06-ad1c2c249dfb",
+        "type": "reset-timer"
+      }
+    ],
+    [
+      {
+        "id": "5fad3885-111d-4b64-9b6f-1a137953d0dc",
+        "type": "skills"
+      },
+      {
+        "id": "32ec2393-6272-4463-b4fd-eb3ef066db94",
+        "type": "flex-separator"
+      },
+      {
+        "id": "53cf4543-2fd3-41b4-a448-64fa54cc7bcd",
+        "type": "session-clock"
+      }
+    ],
+    [
+      {
+        "id": "19de5554-442a-461c-86d2-1cda5f2d55fc",
+        "type": "claude-session-id"
+      },
+      {
+        "id": "d22a6781-459d-4baf-9ecc-7aeeda66db98",
+        "type": "separator"
+      },
+      {
+        "id": "540c21cd-90f9-4cb0-98a7-99d6b4f34d15",
+        "type": "output-speed"
+      },
+      {
+        "id": "234491d8-8304-490f-b1da-c16808292e3d",
+        "type": "flex-separator"
+      },
+      {
+        "id": "58a511fa-47a8-441c-9997-6ae21c4e3043",
+        "type": "weekly-limit-timer"
+      },
+      {
+        "id": "bdfffa33-3b0b-4150-bdc7-b23fcde1c2fa",
+        "type": "separator"
+      },
+      {
+        "id": "40eb5500-075a-48dc-9fb7-27913a85607a",
+        "type": "weekly-reset-timer"
+      }
+    ]
+  ],
+  "colorLevel": 2,
+  "defaultPaddingSide": "both",
+  "inheritSeparatorColors": false,
+  "globalBold": false,
+  "gitCacheTtlSeconds": 5,
+  "terminalWidthCacheTtlSeconds": 5,
+  "customCommandCacheTtlSeconds": 0,
+  "minimalistMode": false,
+  "powerline": {
+    "enabled": false,
+    "separators": [
+      ""
+    ],
+    "separatorInvertBackground": [
+      false
+    ],
+    "startCaps": [],
+    "endCaps": [],
+    "autoAlign": false,
+    "continueThemeAcrossLines": false
+  }
+}
