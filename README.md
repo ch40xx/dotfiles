@@ -38,9 +38,9 @@ Red on near black, with these small scripts in [`laptop/home/.local/bin`](laptop
 
 Written for Arch-based systems. These are the programs the configs call:
 
-- **Desktop:** i3, polybar, rofi, dunst, picom, alacritty, feh, i3lock-color, redshift, thunar
+- **Desktop:** i3, polybar, rofi, dunst, picom, alacritty, feh, i3lock-color, redshift, xrandr, thunar, firefox
 - **Terminal:** fish, starship, tmux, neovim, yazi, lazygit, fzf, fd, zoxide, jq
-- **Small tools:** xclip, clipnotify, pamixer, brightnessctl, playerctl, maim, flameshot, dex
+- **Small tools:** xclip, cliphist, clipnotify, libnotify, pamixer, brightnessctl, playerctl, maim, flameshot, dex
 - **Font:** MesloLGS Nerd Font
 
 Then:
@@ -52,11 +52,20 @@ git clone https://github.com/ch40xx/dotfiles.git ~/dotfiles
 
 The script links each file listed in [`laptop/files.txt`](laptop/files.txt) into your home folder. It is safe to run again, and anything already there is kept as `NAME.before-dotfiles`.
 
-Three things it doesn't do:
+Five things it doesn't do:
 
 1. **Touchpad:** copy `laptop/system/90-touchpad.conf` to `/etc/X11/xorg.conf.d/` (needs sudo).
 2. **Wallpaper:** it isn't in the repo. Put your own at `~/.config/i3/wallpaper-fractal.png`.
 3. **Screen:** the i3 config sets an `HDMI-1` screen to 1920x1080. Change that line to match yours.
+4. **tmux plugins:** `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm`, then press `Ctrl+a` and `I` inside tmux.
+5. **Claude popups:** add this to `~/.claude/settings.json`, next to any hooks you already have:
+
+   ```json
+   "hooks": {
+     "Stop": [{ "hooks": [{ "type": "command", "command": "~/.local/bin/claude-notify" }] }],
+     "Notification": [{ "hooks": [{ "type": "command", "command": "~/.local/bin/claude-notify" }] }]
+   }
+   ```
 
 Neovim installs its own plugins the first time it opens.
 
@@ -72,9 +81,11 @@ stow -n -v nvim fish     # shows what it would link
 stow nvim fish
 ```
 
-For tmux, copy `tmux/.tmux.conf` to your home folder, then get its plugin manager and press `Ctrl+a` then `I` inside tmux:
+For tmux, copy the config and its popup script, get the plugin manager, then press `Ctrl+a` and `I` inside tmux. This replaces an existing `~/.tmux.conf`, so keep a copy if you have one:
 
 ```sh
+cp tmux/.tmux.conf ~/
+mkdir -p ~/.config/tmux && cp -r tmux/.config/tmux/scripts ~/.config/tmux/
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 ```
 
