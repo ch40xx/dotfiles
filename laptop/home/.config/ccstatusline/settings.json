@@ -5,7 +5,8 @@
       {
         "id": "1",
         "type": "model",
-        "color": "cyan"
+        "color": "cyan",
+        "rawValue": true
       },
       {
         "id": "2",
@@ -14,7 +15,7 @@
       {
         "id": "3",
         "type": "context-bar",
-        "color": "brightBlack"
+        "color": "blue"
       },
       {
         "id": "4",
@@ -44,46 +45,38 @@
     ],
     [
       {
-        "id": "5fad3885-111d-4b64-9b6f-1a137953d0dc",
-        "type": "skills"
+        "id": "cwd",
+        "type": "current-working-dir",
+        "color": "blue",
+        "metadata": {
+          "segments": "1"
+        },
+        "rawValue": true
       },
       {
-        "id": "32ec2393-6272-4463-b4fd-eb3ef066db94",
+        "id": "s1",
+        "type": "separator"
+      },
+      {
+        "id": "branch",
+        "type": "git-branch",
+        "color": "magenta"
+      },
+      {
+        "id": "f1",
         "type": "flex-separator"
       },
       {
-        "id": "53cf4543-2fd3-41b4-a448-64fa54cc7bcd",
+        "id": "clock",
         "type": "session-clock"
-      }
-    ],
-    [
-      {
-        "id": "19de5554-442a-461c-86d2-1cda5f2d55fc",
-        "type": "claude-session-id"
       },
       {
-        "id": "d22a6781-459d-4baf-9ecc-7aeeda66db98",
+        "id": "s3",
         "type": "separator"
       },
       {
-        "id": "540c21cd-90f9-4cb0-98a7-99d6b4f34d15",
-        "type": "output-speed"
-      },
-      {
-        "id": "234491d8-8304-490f-b1da-c16808292e3d",
-        "type": "flex-separator"
-      },
-      {
-        "id": "58a511fa-47a8-441c-9997-6ae21c4e3043",
-        "type": "weekly-limit-timer"
-      },
-      {
-        "id": "bdfffa33-3b0b-4150-bdc7-b23fcde1c2fa",
-        "type": "separator"
-      },
-      {
-        "id": "40eb5500-075a-48dc-9fb7-27913a85607a",
-        "type": "weekly-reset-timer"
+        "id": "week",
+        "type": "weekly-usage"
       }
     ]
   ],
