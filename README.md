@@ -57,7 +57,7 @@ Five things it doesn't do:
 1. **Touchpad:** copy `laptop/system/90-touchpad.conf` to `/etc/X11/xorg.conf.d/` (needs sudo).
 2. **Wallpaper:** it isn't in the repo. Put your own at `~/.config/i3/wallpaper-fractal.png`.
 3. **Screen:** the i3 config sets an `HDMI-1` screen to 1920x1080. Change that line to match yours.
-4. **tmux plugins:** `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm`, then press `Ctrl+a` and `I` inside tmux.
+4. **tmux plugins:** `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm`. If tmux is already running, load it with `tmux source ~/.tmux.conf`. Then press `Ctrl+a` and `I` inside tmux.
 5. **Claude popups:** add this to `~/.claude/settings.json`, next to any hooks you already have:
 
    ```json
@@ -81,12 +81,13 @@ stow -n -v nvim fish     # shows what it would link
 stow nvim fish
 ```
 
-For tmux, copy the config and its popup script, get the plugin manager, then press `Ctrl+a` and `I` inside tmux. This replaces an existing `~/.tmux.conf`, so keep a copy if you have one:
+For tmux, copy the config and its popup script, get the plugin manager, then press `Ctrl+a` and `I` inside tmux. The copies replace your own `~/.tmux.conf` and `~/.config/tmux/scripts/popup.sh`; `--backup` keeps the old ones with a `~` at the end:
 
 ```sh
-cp tmux/.tmux.conf ~/
-mkdir -p ~/.config/tmux && cp -r tmux/.config/tmux/scripts ~/.config/tmux/
+cp --backup tmux/.tmux.conf ~/
+mkdir -p ~/.config/tmux && cp -r --backup tmux/.config/tmux/scripts ~/.config/tmux/
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+tmux source ~/.tmux.conf   # only if tmux is already running
 ```
 
 ## Keys worth knowing
